@@ -12,7 +12,16 @@ def _positive_int(name: str, default: int) -> int:
     return value
 
 
+def _csv(name: str) -> list[str]:
+    raw = os.environ.get(name, "")
+    return [item.strip() for item in raw.split(",") if item.strip()]
+
+
 class Config:
+    # Browser origins allowed to call /api/* cross-origin. Empty (default) sends
+    # no CORS headers: the bundled UI reaches the API same-origin through the
+    # nginx (production) or Vite (dev) /api proxy, so it needs none.
+    CORS_ORIGINS = _csv("CORS_ORIGINS")
     SECRET_KEY = os.environ.get("SECRET_KEY", "dev-secret")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_DATABASE_URI = os.environ.get(

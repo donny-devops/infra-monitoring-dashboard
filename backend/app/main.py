@@ -20,7 +20,10 @@ def create_app(config_name=None):
     if config_name == "production":
         assert_production_safe(app.config)
 
-    CORS(app, resources={r"/api/*": {"origins": "*"}})
+    if "*" in app.config["CORS_ORIGINS"]:
+        raise RuntimeError("CORS_ORIGINS must list explicit origins, not '*'")
+    if app.config["CORS_ORIGINS"]:
+        CORS(app, resources={r"/api/*": {"origins": app.config["CORS_ORIGINS"]}})
 
     db.init_app(app)
     migrate.init_app(app, db)
@@ -64,6 +67,8 @@ def create_app(config_name=None):
     @app.errorhandler(500)
     def server_error(e):
         from flask import jsonify
-        return jsonify({"error": "Internal server error", "message": str(e)}), 500
+        # Never echo exception text (SQL, paths, connection strings) to clients.
+        app.logger.exception("Unhandled server error")
+        return jsonify({"error": "Internal server error"}), 500
 
     return app
