@@ -2,6 +2,8 @@ from flask import Blueprint, request, jsonify
 from app.services.security_service import SecurityIntegrationService
 
 bp = Blueprint("security", __name__, url_prefix="/api/security")
+# app.main registers this blueprint as `security_bp`.
+security_bp = bp
 
 @bp.route("/pagerduty/trigger", methods=["POST"])
 def trigger_pagerduty():

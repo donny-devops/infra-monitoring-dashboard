@@ -35,8 +35,9 @@ USER appuser
 EXPOSE 5000
 
 # Lightweight liveness probe (used by docker-compose healthcheck)
+# python:*-slim ships without wget/curl, so probe with the stdlib instead.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD wget -qO- http://localhost:5000/api/v1/health || exit 1
+  CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/api/v1/health', timeout=4)"]
 
 # Default command — overridden by docker-compose for migrations + gunicorn
 CMD ["gunicorn", "app.main:create_app()", \
