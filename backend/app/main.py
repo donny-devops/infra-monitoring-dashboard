@@ -1,12 +1,10 @@
 import os
 from flask import Flask
 from flask_cors import CORS
-from dotenv import load_dotenv
 
+# Importing app.config loads .env before any Config attribute is evaluated.
 from app.config import assert_production_safe, config
 from app.extensions import db, migrate, init_redis
-
-load_dotenv()
 
 
 def create_app(config_name=None):

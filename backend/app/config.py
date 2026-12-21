@@ -1,5 +1,11 @@
 import os
 
+from dotenv import load_dotenv
+
+# Load .env before the Config classes below read os.environ: their attributes
+# are evaluated once, when this module is imported.
+load_dotenv()
+
 
 def _positive_int(name: str, default: int) -> int:
     raw = os.environ.get(name, str(default))

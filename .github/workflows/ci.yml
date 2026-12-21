@@ -91,7 +91,10 @@ jobs:
           for img in imd-backend:ci imd-frontend:ci; do
             user=$(docker image inspect --format '{{.Config.User}}' "$img")
             echo "$img user=$user"
-            [ -n "$user" ] && [ "$user" != "root" ] && [ "$user" != "0" ]
+            if [ -z "$user" ] || [ "$user" = "root" ] || [ "$user" = "0" ]; then
+              echo "::error::$img runs as root (User='$user')"
+              exit 1
+            fi
           done
       - name: Frontend container becomes healthy
         run: |
